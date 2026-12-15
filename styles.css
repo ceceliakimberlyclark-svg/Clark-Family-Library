@@ -227,3 +227,12 @@ body {
     padding: 1em 0;
     margin-top: auto;
 }
+@media (max-width: 768px) {
+    .book-grid {
+        flex: 0 0 auto;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: 14rem;
+        width: 75%;
+    }
+}
