@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add a Book</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <a class="header-home" href="index.html">Home</a>
+        <h1>Add a Book</h1>
+    </header>
+    <main class="add-book-page">
+        <p class="library-message library-error" id="supabase-config-message" role="alert" hidden></p>
+
+        <section id="sign-in-panel">
+            <h2>Sign in to add a book</h2>
+            <form class="add-book-form" id="sign-in-form">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="username" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+                <button type="submit">Sign In</button>
+                <p class="library-message" id="auth-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section id="book-entry-panel" hidden>
+            <div class="book-entry-toolbar">
+                <p id="signed-in-user"></p>
+                <button class="secondary-button" id="sign-out-button" type="button">Sign Out</button>
+            </div>
+            <h2>Add a book to the library</h2>
+            <form class="add-book-form" id="book-form">
+                <label for="cover">Cover image</label>
+                <input id="cover" name="cover" type="file" accept="image/*">
+
+                <label for="title">Title</label>
+                <input id="title" name="title" type="text" required>
+
+                <label for="author">Author</label>
+                <input id="author" name="author" type="text" required>
+
+                <label for="owner">Owner</label>
+                <select id="owner" name="owner" required>
+                    <option value="" disabled selected>Select an owner</option>
+                    <option>Mom</option>
+                    <option>Dad</option>
+                    <option>Cecelia</option>
+                    <option>Lance</option>
+                    <option>Mitchell</option>
+                    <option>Brookie</option>
+                </select>
+
+                <button type="submit">Add Book</button>
+                <p class="library-message" id="book-form-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+    <script type="module" src="addBook.js"></script>
+</body>
+</html>

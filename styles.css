@@ -1,0 +1,229 @@
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif
+}
+.header {
+    position: relative;
+    background-color: rgba(0, 132, 147, 0.571);
+    top: 0;
+    width: 100%;
+}
+.headerMitchell {
+    background-color:rgba(0, 0, 69, 0.904);
+    color:white;
+}
+.headerMom {
+    background-color: rgba(69, 16, 90, 0.752);
+    color: white;
+}
+.headerCecelia {
+    background-color: rgba(154, 15, 87, 0.725);
+    /* color: rgba(0, 0, 0, 0.942); */
+    color: white;
+}
+.headerDad {
+    background-color:rgb(94, 104, 129);
+    color: white;
+}
+.headerLance {
+    background-color: rgba(21, 69, 39, 0.921);
+    color: white;
+}
+.headerBrookie {
+    background-color:rgb(109, 188, 164);
+    /* color: rgba(0, 0, 0, 0.821); */
+    color: rgb(241, 241, 241);
+}
+.headerMitchell,
+.headerMom,
+.headerCecelia,
+.headerDad,
+.headerLance,
+.headerBrookie {
+    position: relative;
+}
+.header-home {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    color: inherit;
+    font-family: inherit;
+    text-decoration: none;
+    font-size: 1.4rem;
+}
+.header-add-book {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    color: inherit;
+    font-size: 1.4rem;
+    text-decoration: none;
+}
+.header-add-book:hover,
+.header-add-book:focus-visible {
+    text-decoration: underline;
+}
+.header h1,
+.headerMitchell h1,
+.headerMom h1,
+.headerCecelia h1,
+.headerDad h1,
+.headerLance h1,
+.headerBrookie h1 {
+    margin: 0;
+    padding: 0.9em 0;
+    font-size: 3em;
+}
+.book-grid {
+    display: grid;
+    flex: 1 0 448px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    width: 80%;
+    min-height: 0;
+    margin: 100px auto 1rem;
+}
+.book-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: 0;
+    padding: 1.5rem;
+}
+.book-card h2 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2vw, 2rem);
+}
+.book-card .button {
+    margin-top: auto;
+    padding: 0.75em 1.25em;
+    border: 2px solid currentColor;
+    border-radius: 0.25rem;
+    color: inherit;
+    font-weight: bold;
+    text-decoration: none;
+}
+.book-card .button:hover,
+.book-card .button:focus-visible {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+.book-library {
+    width: min(75%, 1200px);
+    margin: 2rem auto;
+}
+.book-library-title {
+    margin: 0 0 1.5rem;
+    font-size: 2rem;
+}
+.book-library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    align-items: start;
+    gap: 1.75rem 1rem;
+}
+.book-library-grid > .library-message {
+    grid-column: 1 / -1;
+}
+.book-item {
+    min-width: 0;
+}
+.book-cover {
+    width: min(100%, 120px);
+    aspect-ratio: 3 / 4;
+    margin: 0 auto 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background-color: #f0eef2;
+}
+.book-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.book-cover-empty::after {
+    content: "No cover";
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    color: #555;
+    font-size: 0.85rem;
+}
+.book-item h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+.book-item p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+.library-message {
+    margin: 0;
+}
+.library-error {
+    color: #9c1c1c;
+}
+.add-book-page {
+    width: min(90%, 600px);
+    margin: 2rem auto;
+}
+.add-book-page h2 {
+    margin-top: 0;
+}
+.add-book-form {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background-color: rgba(0, 132, 147, 0.08);
+    text-align: left;
+}
+.add-book-form label {
+    font-weight: bold;
+}
+.add-book-form input,
+.add-book-form select,
+.add-book-form button {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.7rem;
+    font: inherit;
+}
+.add-book-form button {
+    border: 0;
+    background-color: rgb(0, 132, 147);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+.add-book-form button:disabled {
+    cursor: wait;
+    opacity: 0.7;
+}
+.book-entry-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.book-entry-toolbar p {
+    margin: 0;
+}
+.secondary-button {
+    width: auto !important;
+}
+.footer {
+    background-color: rgba(84, 111, 114, 0.13);
+    color: black;
+    padding: 1em 0;
+    margin-top: auto;
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Page</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="header" id="top">
+        <a class="header-add-book" href="addBook.html">Add a Book</a>
+        <h1>Welcome to the Clark Family Library</h1>
+    </div>
+    <nav class="book-grid" aria-label="Family book catalogs">
+        <article class="book-card headerMom">
+            <h2>Mom's Books</h2>
+            <a class="button" href="momBooks.html">Visit Mom's Page</a>
+        </article>
+        <article class="book-card headerDad">
+            <h2>Dad's Books</h2>
+            <a class="button" href="dadBooks.html">Visit Dad's Page</a>
+        </article>
+        <article class="book-card headerCecelia">
+            <h2>Cecelia's Books</h2>
+            <a class="button" href="ceceliaBooks.html">Visit Cecelia's Page</a>
+        </article>
+        <article class="book-card headerLance">
+            <h2>Lance's Books</h2>
+            <a class="button" href="lanceBooks.html">Visit Lance's Page</a>
+        </article>
+        <article class="book-card headerMitchell">
+            <h2>Mitchell's Books</h2>
+            <a class="button" href="mitchellBooks.html">Visit Mitchell's Page</a>
+        </article>
+        <article class="book-card headerBrookie">
+            <h2>Brookie's Books</h2>
+            <a class="button" href="brookieBooks.html">Visit Brookie's Page</a>
+        </article>
+    </nav>
+    <main class="book-library">
+        <h2 class="book-library-title">All Books</h2>
+        <section class="book-library-grid" data-book-grid aria-label="All books" data-empty-message="No books have been added yet."></section>
+    </main>
+    <div class="footer"><a href="#top">Back to Top</a></div>
+    <script type="module" src="catalog.js"></script>
+</body>
+</html>
