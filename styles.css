@@ -235,8 +235,12 @@ body {
         grid-auto-rows: 14rem;
         justify-items: center;
         width: 75%;
+        margin-top: 2rem;
     }
     .book-card {
         width: min(100%, 15rem);
+    }
+    .book-card .button {
+        margin-top: 1rem;
     }
 }
