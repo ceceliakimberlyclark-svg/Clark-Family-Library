@@ -239,6 +239,7 @@ body {
     }
     .book-card {
         width: min(100%, 15rem);
+        height: max(70%, 7rem);
     }
     .book-card .button {
         margin-top: 1rem;
