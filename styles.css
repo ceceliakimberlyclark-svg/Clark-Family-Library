@@ -232,14 +232,15 @@ body {
         flex: 0 0 auto;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
         grid-template-rows: none;
-        grid-auto-rows: 14rem;
+        grid-auto-rows: auto;
+        gap: 20px;
         justify-items: center;
         width: 75%;
         margin-top: 2rem;
     }
     .book-card {
         width: min(100%, 15rem);
-        height: max(70%, 7rem);
+        min-height: 7rem;
     }
     .book-card .button {
         margin-top: 1rem;
