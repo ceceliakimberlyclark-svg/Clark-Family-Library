@@ -1,3 +1,4 @@
+-- Re-run this script to apply catalog management policies; existing books are preserved.
 create table if not exists public.books (
     id uuid primary key default gen_random_uuid(),
     title text not null,
@@ -17,6 +18,7 @@ alter table public.catalog_admins enable row level security;
 grant select on public.catalog_admins to authenticated;
 grant select on public.books to anon, authenticated;
 grant insert on public.books to authenticated;
+grant update, delete on public.books to authenticated;
 
 drop policy if exists "Users can check their own catalog access" on public.catalog_admins;
 create policy "Users can check their own catalog access"
@@ -37,6 +39,38 @@ create policy "Signed-in users can add books"
     with check (
         book_owner in ('Mom', 'Dad', 'Cecelia', 'Lance', 'Mitchell', 'Brookie')
         and exists (
+            select 1
+            from public.catalog_admins
+            where user_id = (select auth.uid())
+        )
+    );
+
+drop policy if exists "Catalog admins can update books" on public.books;
+create policy "Catalog admins can update books"
+    on public.books for update
+    to authenticated
+    using (
+        exists (
+            select 1
+            from public.catalog_admins
+            where user_id = (select auth.uid())
+        )
+    )
+    with check (
+        book_owner in ('Mom', 'Dad', 'Cecelia', 'Lance', 'Mitchell', 'Brookie')
+        and exists (
+            select 1
+            from public.catalog_admins
+            where user_id = (select auth.uid())
+        )
+    );
+
+drop policy if exists "Catalog admins can delete books" on public.books;
+create policy "Catalog admins can delete books"
+    on public.books for delete
+    to authenticated
+    using (
+        exists (
             select 1
             from public.catalog_admins
             where user_id = (select auth.uid())
@@ -76,12 +110,12 @@ create policy "Signed-in users can upload book covers"
     );
 
 drop policy if exists "Users can remove their own unlinked covers" on storage.objects;
-create policy "Users can remove their own unlinked covers"
+drop policy if exists "Catalog admins can remove book covers" on storage.objects;
+create policy "Catalog admins can remove book covers"
     on storage.objects for delete
     to authenticated
     using (
         bucket_id = 'book-covers'
-        and (storage.foldername(name))[1] = (select auth.uid()::text)
         and exists (
             select 1
             from public.catalog_admins
