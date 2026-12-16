@@ -28,7 +28,7 @@ body {
     color: white;
 }
 .headerCecelia {
-    background-color: rgba(154, 15, 87, 0.725);
+    background-color: rgba(137, 12, 74, 0.903);
     /* color: rgba(0, 0, 0, 0.942); */
     color: white;
 }
@@ -132,6 +132,18 @@ body {
 .headerBrookie + .book-library {
     margin-top: 0;
 }
+.cecelia-page-content {
+    flex: 1;
+    /* Backing layers fill transparent pixels where repeated tiles meet. */
+    background-image:
+        url("images/roseGlass.png"),
+        url("images/roseGlass.png"),
+        linear-gradient(#09060d, #09060d),
+        linear-gradient(#09060d, #09060d);
+    background-position: -31.1% top, 131.7% top, left top, right top;
+    background-repeat: repeat-y, repeat-y, no-repeat, no-repeat;
+    background-size: 44.7% auto, 44.7% auto, 10% 100%, 10% 100%;
+}
 .book-library-title {
     margin: 0 0 1.5rem;
     font-size: 2rem;
@@ -198,7 +210,7 @@ body {
     background-color: #f0eef2;
 }
 .book-cover {
-    width: min(100%, 120px);
+    width: min(100%, 90px);
     aspect-ratio: 3 / 4;
     margin: 0 auto 0.75rem;
     border: 1px solid rgba(0, 0, 0, 0.2);
@@ -318,6 +330,10 @@ body {
     text-align: center;
 }
 @media (max-width: 768px) {
+    .cecelia-page-content {
+        background-position: -48.8% top, 149.6% top;
+        background-size: 55.9% auto, 55.9% auto, 12.5% 100%, 12.5% 100%;
+    }
     .book-grid {
         flex: 0 0 auto;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
