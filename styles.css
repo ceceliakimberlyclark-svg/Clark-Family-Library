@@ -134,13 +134,13 @@ body {
 }
 .cecelia-page-content {
     flex: 1;
-    /* Each visible border is 7.5% of the page; the image canvas has transparent margins. */
+    /* Each visible desktop border is 6% of the page; the image canvas has transparent margins. */
     background-image:
         url("images/roseGlass.png"),
         url("images/roseGlass.png"),
         linear-gradient(#09060d, #09060d),
         linear-gradient(#09060d, #09060d);
-    background-position: -19.4% top, 119.8% top, left top, right top;
+    background-position: -14.1% top, 114.4% top, left top, right top;
     background-repeat: repeat-y, repeat-y, no-repeat, no-repeat;
     background-size: 26.8% auto, 26.8% auto, 6% 100%, 6% 100%;
 }
