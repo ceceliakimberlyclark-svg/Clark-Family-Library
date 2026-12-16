@@ -4,23 +4,279 @@ const configMessage = document.querySelector("#supabase-config-message");
 const signInPanel = document.querySelector("#sign-in-panel");
 const signInForm = document.querySelector("#sign-in-form");
 const authStatus = document.querySelector("#auth-status");
-const bookEntryPanel = document.querySelector("#book-entry-panel");
+const sessionToolbar = document.querySelector("#session-toolbar");
 const signedInUser = document.querySelector("#signed-in-user");
 const signOutButton = document.querySelector("#sign-out-button");
+const accessDeniedPanel = document.querySelector("#access-denied-panel");
+const accessDeniedStatus = document.querySelector("#access-denied-status");
+const bookEntryPanel = document.querySelector("#book-entry-panel");
 const bookForm = document.querySelector("#book-form");
+const bookFormHeading = document.querySelector("#book-form-heading");
 const bookFormStatus = document.querySelector("#book-form-status");
+const bookSubmitButton = document.querySelector("#book-submit-button");
+const coverLabel = document.querySelector("#cover-label");
+const currentCoverContainer = document.querySelector("#current-cover-container");
+const currentCover = document.querySelector("#current-cover");
+const cancelEditLink = document.querySelector("#cancel-edit-link");
+const searchParams = new URLSearchParams(window.location.search);
+const editBookId = searchParams.get("edit");
+const validReturnPages = [
+    "index.html",
+    "momBooks.html",
+    "dadBooks.html",
+    "ceceliaBooks.html",
+    "lanceBooks.html",
+    "mitchellBooks.html",
+    "brookieBooks.html"
+];
+const requestedReturnPage = searchParams.get("return");
+const returnPage = validReturnPages.includes(requestedReturnPage) ? requestedReturnPage : "index.html";
+
+let editingBook = null;
+let editBookLoadStarted = false;
+let authCheckVersion = 0;
 
 function setMessage(element, message, isError) {
     element.textContent = message;
     element.classList.toggle("library-error", isError);
 }
 
-function updateAuthPanels(session) {
+function getCoverUrl(coverPath) {
+    if (!coverPath) {
+        return null;
+    }
+    if (coverPath.startsWith("images/") || /^https?:\/\//i.test(coverPath)) {
+        return coverPath;
+    }
+
+    return supabase.storage.from("book-covers").getPublicUrl(coverPath).data.publicUrl;
+}
+
+function isStorageCover(coverPath) {
+    return Boolean(coverPath) &&
+        !coverPath.startsWith("images/") &&
+        !/^https?:\/\//i.test(coverPath);
+}
+
+async function loadBookForEditing() {
+    if (!editBookId || editBookLoadStarted) {
+        return;
+    }
+    editBookLoadStarted = true;
+    bookSubmitButton.disabled = true;
+    setMessage(bookFormStatus, "Loading book details...", false);
+
+    try {
+        const { data, error } = await supabase
+            .from("books")
+            .select("id, title, author, book_owner, cover_path")
+            .eq("id", editBookId)
+            .maybeSingle();
+        if (error) {
+            throw error;
+        }
+        if (!data) {
+            throw new Error("This book could not be found.");
+        }
+
+        editingBook = data;
+        bookFormHeading.textContent = "Edit book";
+        bookSubmitButton.textContent = "Save changes";
+        coverLabel.textContent = "Replace cover image (optional)";
+        bookForm.elements.title.value = data.title;
+        bookForm.elements.author.value = data.author;
+        bookForm.elements.owner.value = data.book_owner;
+        cancelEditLink.href = returnPage;
+        cancelEditLink.hidden = false;
+
+        const coverUrl = getCoverUrl(data.cover_path);
+        if (coverUrl) {
+            currentCover.src = coverUrl;
+            currentCover.alt = `Current cover of ${data.title}`;
+            currentCoverContainer.hidden = false;
+        }
+        setMessage(bookFormStatus, "", false);
+        bookSubmitButton.disabled = false;
+    } catch (error) {
+        console.error("Could not load book for editing:", error);
+        setMessage(bookFormStatus, `Could not load book details: ${error.message}`, true);
+    }
+}
+
+async function updateAuthPanels(session) {
+    const checkVersion = ++authCheckVersion;
     const isSignedIn = Boolean(session);
     signInPanel.hidden = isSignedIn;
-    bookEntryPanel.hidden = !isSignedIn;
-    if (session) {
-        signedInUser.textContent = `Signed in as ${session.user.email}`;
+    sessionToolbar.hidden = !isSignedIn;
+    bookEntryPanel.hidden = true;
+    accessDeniedPanel.hidden = !isSignedIn;
+
+    if (!session) {
+        return;
+    }
+
+    signedInUser.textContent = `Signed in as ${session.user.email}`;
+    setMessage(accessDeniedStatus, "Checking catalog access...", false);
+
+    try {
+        const { data, error } = await supabase
+            .from("catalog_admins")
+            .select("user_id")
+            .eq("user_id", session.user.id)
+            .maybeSingle();
+        if (error) {
+            throw error;
+        }
+        if (checkVersion !== authCheckVersion) {
+            return;
+        }
+
+        if (!data) {
+            setMessage(accessDeniedStatus, "This account is not authorized to manage the catalog.", true);
+            accessDeniedPanel.hidden = false;
+            return;
+        }
+
+        accessDeniedPanel.hidden = true;
+        bookEntryPanel.hidden = false;
+        await loadBookForEditing();
+    } catch (error) {
+        if (checkVersion !== authCheckVersion) {
+            return;
+        }
+        console.error("Could not check catalog access:", error);
+        setMessage(accessDeniedStatus, `Could not check catalog access: ${error.message}`, true);
+        accessDeniedPanel.hidden = false;
+    }
+}
+
+async function removeUploadedCover(coverPath) {
+    const { error } = await supabase.storage.from("book-covers").remove([coverPath]);
+    return error;
+}
+
+async function saveBook(event) {
+    event.preventDefault();
+    const formData = new FormData(bookForm);
+    const coverFile = formData.get("cover");
+    let uploadedCoverPath = null;
+
+    if (coverFile && coverFile.size > 0 && !coverFile.type.startsWith("image/")) {
+        setMessage(bookFormStatus, "Choose an image file for the cover.", true);
+        return;
+    }
+
+    const title = formData.get("title").trim();
+    const author = formData.get("author").trim();
+    if (!title || !author) {
+        setMessage(bookFormStatus, "Enter both a title and an author.", true);
+        return;
+    }
+
+    bookSubmitButton.disabled = true;
+    setMessage(bookFormStatus, "Saving book...", false);
+
+    try {
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (userError) {
+            throw userError;
+        }
+        if (!userData.user) {
+            throw new Error("Sign in before saving a book.");
+        }
+        if (editBookId && !editingBook) {
+            throw new Error("The book details have not loaded yet.");
+        }
+
+        let coverPath = editingBook ? editingBook.cover_path : null;
+        if (coverFile && coverFile.size > 0) {
+            const safeFilename = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, "-") || "cover";
+            const uniqueId = crypto.randomUUID
+                ? crypto.randomUUID()
+                : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+            uploadedCoverPath = `${userData.user.id}/${uniqueId}-${safeFilename}`;
+
+            const { error: uploadError } = await supabase.storage
+                .from("book-covers")
+                .upload(uploadedCoverPath, coverFile, {
+                    cacheControl: "3600",
+                    contentType: coverFile.type,
+                    upsert: false
+                });
+            if (uploadError) {
+                throw uploadError;
+            }
+            coverPath = uploadedCoverPath;
+        }
+
+        const bookDetails = {
+            title,
+            author,
+            book_owner: formData.get("owner"),
+            cover_path: coverPath
+        };
+
+        if (editingBook) {
+            const { data, error } = await supabase
+                .from("books")
+                .update(bookDetails)
+                .eq("id", editingBook.id)
+                .select("id")
+                .maybeSingle();
+            if (error || !data) {
+                if (uploadedCoverPath) {
+                    const cleanupError = await removeUploadedCover(uploadedCoverPath);
+                    if (cleanupError) {
+                        throw new Error(`${error ? error.message : "The book was not updated."} The replacement cover could not be removed: ${cleanupError.message}`);
+                    }
+                }
+                if (error) {
+                    throw error;
+                }
+                throw new Error("The book was not updated. Check your catalog permissions.");
+            }
+
+            const oldCoverPath = editingBook.cover_path;
+            editingBook = { ...editingBook, ...bookDetails };
+            const newCoverUrl = getCoverUrl(coverPath);
+            if (newCoverUrl) {
+                currentCover.src = newCoverUrl;
+                currentCover.alt = `Current cover of ${title}`;
+                currentCoverContainer.hidden = false;
+            } else {
+                currentCoverContainer.hidden = true;
+            }
+
+            if (uploadedCoverPath && isStorageCover(oldCoverPath) && oldCoverPath !== uploadedCoverPath) {
+                const cleanupError = await removeUploadedCover(oldCoverPath);
+                if (cleanupError) {
+                    console.error("Book updated, but the previous cover could not be deleted:", cleanupError);
+                    setMessage(bookFormStatus, `Book updated, but the previous cover could not be deleted: ${cleanupError.message}`, true);
+                    return;
+                }
+            }
+
+            setMessage(bookFormStatus, "Book updated in the shared catalog.", false);
+        } else {
+            const { error } = await supabase.from("books").insert(bookDetails);
+            if (error) {
+                if (uploadedCoverPath) {
+                    const cleanupError = await removeUploadedCover(uploadedCoverPath);
+                    if (cleanupError) {
+                        throw new Error(`${error.message} The uploaded cover could not be removed: ${cleanupError.message}`);
+                    }
+                }
+                throw error;
+            }
+
+            bookForm.reset();
+            setMessage(bookFormStatus, "Book added to the shared catalog.", false);
+        }
+    } catch (error) {
+        console.error("Could not save the book:", error);
+        setMessage(bookFormStatus, `Could not save the book: ${error.message}`, true);
+    } finally {
+        bookSubmitButton.disabled = false;
     }
 }
 
@@ -30,7 +286,7 @@ if (!isSupabaseConfigured) {
     signInForm.querySelector('button[type="submit"]').disabled = true;
 } else {
     supabase.auth.onAuthStateChange((_event, session) => {
-        updateAuthPanels(session);
+        setTimeout(() => updateAuthPanels(session), 0);
     });
 
     supabase.auth.getSession().then(({ data, error }) => {
@@ -76,80 +332,12 @@ if (!isSupabaseConfigured) {
             setMessage(authStatus, "Signed out.", false);
         } catch (error) {
             console.error("Could not sign out:", error);
-            setMessage(authStatus, `Could not sign out: ${error.message}`, true);
+            const status = bookEntryPanel.hidden ? accessDeniedStatus : bookFormStatus;
+            setMessage(status, `Could not sign out: ${error.message}`, true);
         } finally {
             signOutButton.disabled = false;
         }
     });
 
-    bookForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const submitButton = bookForm.querySelector('button[type="submit"]');
-        const formData = new FormData(bookForm);
-        const coverFile = formData.get("cover");
-        let coverPath = null;
-
-        if (coverFile && coverFile.size > 0 && !coverFile.type.startsWith("image/")) {
-            setMessage(bookFormStatus, "Choose an image file for the cover.", true);
-            return;
-        }
-
-        submitButton.disabled = true;
-        setMessage(bookFormStatus, "Saving book...", false);
-
-        try {
-            const { data: userData, error: userError } = await supabase.auth.getUser();
-            if (userError) {
-                throw userError;
-            }
-            if (!userData.user) {
-                throw new Error("Sign in before adding a book.");
-            }
-
-            if (coverFile && coverFile.size > 0) {
-                const safeFilename = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, "-") || "cover";
-                const uniqueId = crypto.randomUUID
-                    ? crypto.randomUUID()
-                    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-                coverPath = `${userData.user.id}/${uniqueId}-${safeFilename}`;
-
-                const { error: uploadError } = await supabase.storage
-                    .from("book-covers")
-                    .upload(coverPath, coverFile, {
-                        cacheControl: "3600",
-                        contentType: coverFile.type,
-                        upsert: false
-                    });
-                if (uploadError) {
-                    throw uploadError;
-                }
-            }
-
-            const { error: insertError } = await supabase.from("books").insert({
-                title: formData.get("title").trim(),
-                author: formData.get("author").trim(),
-                book_owner: formData.get("owner"),
-                cover_path: coverPath
-            });
-            if (insertError) {
-                if (coverPath) {
-                    const { error: cleanupError } = await supabase.storage
-                        .from("book-covers")
-                        .remove([coverPath]);
-                    if (cleanupError) {
-                        throw new Error(`${insertError.message} The uploaded cover could not be removed: ${cleanupError.message}`);
-                    }
-                }
-                throw insertError;
-            }
-
-            bookForm.reset();
-            setMessage(bookFormStatus, "Book added to the shared catalog.", false);
-        } catch (error) {
-            console.error("Could not add the book:", error);
-            setMessage(bookFormStatus, `Could not add the book: ${error.message}`, true);
-        } finally {
-            submitButton.disabled = false;
-        }
-    });
+    bookForm.addEventListener("submit", saveBook);
 }
