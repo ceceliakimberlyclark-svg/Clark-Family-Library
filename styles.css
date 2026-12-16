@@ -6,6 +6,9 @@ body {
     text-align: center;
     font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif
 }
+[hidden] {
+    display: none !important;
+}
 .header {
     position: relative;
     background-color: rgba(0, 132, 147, 0.571);
@@ -132,6 +135,55 @@ body {
 }
 .book-item {
     min-width: 0;
+    position: relative;
+}
+.book-actions {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    z-index: 1;
+}
+.book-actions-toggle {
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    border-radius: 0.25rem;
+    background-color: white;
+    color: #222;
+    cursor: pointer;
+    font: inherit;
+    font-weight: bold;
+}
+.book-actions-menu {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    right: 0;
+    display: none;
+    min-width: 9rem;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.35rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    background-color: white;
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.2);
+}
+.book-item:hover .book-actions-menu,
+.book-item:focus-within .book-actions-menu,
+.book-actions.is-open .book-actions-menu {
+    display: flex;
+}
+.book-actions-menu button {
+    border: 0;
+    padding: 0.5rem;
+    background: transparent;
+    color: #222;
+    cursor: pointer;
+    font: inherit;
+    text-align: left;
+}
+.book-actions-menu button:hover,
+.book-actions-menu button:focus-visible {
+    background-color: #f0eef2;
 }
 .book-cover {
     width: min(100%, 120px);
@@ -217,6 +269,25 @@ body {
 }
 .book-entry-toolbar p {
     margin: 0;
+}
+.existing-cover {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.existing-cover img {
+    width: 4.5rem;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+}
+.existing-cover p {
+    margin: 0;
+}
+.cancel-edit-link {
+    display: block;
+    color: inherit;
+    text-align: center;
 }
 .secondary-button {
     width: auto !important;
