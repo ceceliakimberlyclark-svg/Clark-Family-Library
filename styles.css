@@ -152,7 +152,7 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
     align-items: start;
-    gap: 1.75rem 1rem;
+    gap: 1rem 0.5rem;
 }
 .book-library-grid > .library-message {
     grid-column: 1 / -1;
@@ -232,6 +232,10 @@ body {
     font-size: 0.85rem;
 }
 .book-item h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
     margin: 0 0 0.25rem;
     font-size: 1rem;
     line-height: 1.25;
