@@ -134,15 +134,15 @@ body {
 }
 .cecelia-page-content {
     flex: 1;
-    /* Backing layers fill transparent pixels where repeated tiles meet. */
+    /* Each visible border is 7.5% of the page; the image canvas has transparent margins. */
     background-image:
         url("images/roseGlass.png"),
         url("images/roseGlass.png"),
         linear-gradient(#09060d, #09060d),
         linear-gradient(#09060d, #09060d);
-    background-position: -31.1% top, 131.7% top, left top, right top;
+    background-position: -19.4% top, 119.8% top, left top, right top;
     background-repeat: repeat-y, repeat-y, no-repeat, no-repeat;
-    background-size: 44.7% auto, 44.7% auto, 10% 100%, 10% 100%;
+    background-size: 33.5% auto, 33.5% auto, 7.5% 100%, 7.5% 100%;
 }
 .book-library-title {
     margin: 0 0 1.5rem;
@@ -331,8 +331,8 @@ body {
 }
 @media (max-width: 768px) {
     .cecelia-page-content {
-        background-position: -48.8% top, 149.6% top;
-        background-size: 55.9% auto, 55.9% auto, 12.5% 100%, 12.5% 100%;
+        background-position: -25.9% top, 126.4% top, left top, right top;
+        background-size: 40.2% auto, 40.2% auto, 9% 100%, 9% 100%;
     }
     .book-grid {
         flex: 0 0 auto;
