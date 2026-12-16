@@ -1,7 +1,9 @@
 import { isSupabaseConfigured, supabase } from "./supabase-client.js";
 
 const configMessage = document.querySelector("#supabase-config-message");
+const pageStatus = document.querySelector("#page-status");
 const signInPanel = document.querySelector("#sign-in-panel");
+const signInHeading = document.querySelector("#sign-in-heading");
 const signInForm = document.querySelector("#sign-in-form");
 const authStatus = document.querySelector("#auth-status");
 const sessionToolbar = document.querySelector("#session-toolbar");
@@ -33,8 +35,11 @@ const requestedReturnPage = searchParams.get("return");
 const returnPage = validReturnPages.includes(requestedReturnPage) ? requestedReturnPage : "index.html";
 
 let editingBook = null;
-let editBookLoadStarted = false;
 let authCheckVersion = 0;
+
+if (editBookId) {
+    signInHeading.textContent = "Sign in to edit a book";
+}
 
 function setMessage(element, message, isError) {
     element.textContent = message;
@@ -58,13 +63,15 @@ function isStorageCover(coverPath) {
         !/^https?:\/\//i.test(coverPath);
 }
 
-async function loadBookForEditing() {
-    if (!editBookId || editBookLoadStarted) {
+async function loadBookForEditing(checkVersion) {
+    if (!editBookId) {
         return;
     }
-    editBookLoadStarted = true;
     bookSubmitButton.disabled = true;
-    setMessage(bookFormStatus, "Loading book details...", false);
+    bookFormHeading.textContent = "Edit book";
+    coverLabel.textContent = "Replace cover image (optional)";
+    setMessage(pageStatus, "Loading book details...", false);
+    pageStatus.hidden = false;
 
     try {
         const { data, error } = await supabase
@@ -75,14 +82,15 @@ async function loadBookForEditing() {
         if (error) {
             throw error;
         }
+        if (checkVersion !== authCheckVersion) {
+            return;
+        }
         if (!data) {
             throw new Error("This book could not be found.");
         }
 
         editingBook = data;
-        bookFormHeading.textContent = "Edit book";
         bookSubmitButton.textContent = "Save changes";
-        coverLabel.textContent = "Replace cover image (optional)";
         bookForm.elements.title.value = data.title;
         bookForm.elements.author.value = data.author;
         bookForm.elements.owner.value = data.book_owner;
@@ -97,9 +105,16 @@ async function loadBookForEditing() {
         }
         setMessage(bookFormStatus, "", false);
         bookSubmitButton.disabled = false;
+        pageStatus.hidden = true;
+        bookEntryPanel.hidden = false;
     } catch (error) {
+        if (checkVersion !== authCheckVersion) {
+            return;
+        }
         console.error("Could not load book for editing:", error);
-        setMessage(bookFormStatus, `Could not load book details: ${error.message}`, true);
+        setMessage(pageStatus, `Could not load book details: ${error.message}`, true);
+        pageStatus.hidden = false;
+        bookSubmitButton.disabled = false;
     }
 }
 
@@ -109,13 +124,15 @@ async function updateAuthPanels(session) {
     signInPanel.hidden = isSignedIn;
     sessionToolbar.hidden = !isSignedIn;
     bookEntryPanel.hidden = true;
-    accessDeniedPanel.hidden = !isSignedIn;
+    accessDeniedPanel.hidden = true;
+    pageStatus.hidden = !isSignedIn;
 
     if (!session) {
         return;
     }
 
     signedInUser.textContent = `Signed in as ${session.user.email}`;
+    setMessage(pageStatus, "Checking catalog access...", false);
     setMessage(accessDeniedStatus, "Checking catalog access...", false);
 
     try {
@@ -134,12 +151,17 @@ async function updateAuthPanels(session) {
         if (!data) {
             setMessage(accessDeniedStatus, "This account is not authorized to manage the catalog.", true);
             accessDeniedPanel.hidden = false;
+            pageStatus.hidden = true;
             return;
         }
 
         accessDeniedPanel.hidden = true;
-        bookEntryPanel.hidden = false;
-        await loadBookForEditing();
+        if (editBookId) {
+            await loadBookForEditing(checkVersion);
+        } else {
+            pageStatus.hidden = true;
+            bookEntryPanel.hidden = false;
+        }
     } catch (error) {
         if (checkVersion !== authCheckVersion) {
             return;
@@ -147,6 +169,7 @@ async function updateAuthPanels(session) {
         console.error("Could not check catalog access:", error);
         setMessage(accessDeniedStatus, `Could not check catalog access: ${error.message}`, true);
         accessDeniedPanel.hidden = false;
+        pageStatus.hidden = true;
     }
 }
 
@@ -291,10 +314,23 @@ if (!isSupabaseConfigured) {
 
     supabase.auth.getSession().then(({ data, error }) => {
         if (error) {
-            setMessage(authStatus, `Could not check the sign-in status: ${error.message}`, true);
+            signInPanel.hidden = false;
+            sessionToolbar.hidden = true;
+            accessDeniedPanel.hidden = true;
+            bookEntryPanel.hidden = true;
+            pageStatus.hidden = false;
+            setMessage(pageStatus, `Could not check the sign-in status: ${error.message}`, true);
             return;
         }
         updateAuthPanels(data.session);
+    }).catch((error) => {
+        console.error("Could not check the sign-in status:", error);
+        signInPanel.hidden = false;
+        sessionToolbar.hidden = true;
+        accessDeniedPanel.hidden = true;
+        bookEntryPanel.hidden = true;
+        pageStatus.hidden = false;
+        setMessage(pageStatus, `Could not check the sign-in status: ${error.message}`, true);
     });
 
     signInForm.addEventListener("submit", async (event) => {
