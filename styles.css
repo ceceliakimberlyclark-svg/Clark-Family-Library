@@ -120,6 +120,14 @@ body {
     width: min(75%, 1200px);
     margin: 2rem auto;
 }
+.headerMitchell + .book-library,
+.headerMom + .book-library,
+.headerCecelia + .book-library,
+.headerDad + .book-library,
+.headerLance + .book-library,
+.headerBrookie + .book-library {
+    margin-top: 0;
+}
 .book-library-title {
     margin: 0 0 1.5rem;
     font-size: 2rem;
