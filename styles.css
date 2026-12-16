@@ -129,7 +129,11 @@ body {
 .headerCecelia + .book-library,
 .headerDad + .book-library,
 .headerLance + .book-library,
-.headerBrookie + .book-library {
+.headerBrookie + .book-library,
+.headerCecelia + .cecelia-page-content .book-library,
+.headerDad + .side-border-page .book-library,
+.headerMitchell + .side-border-page .book-library,
+.headerLance + .side-border-page .book-library {
     margin-top: 0;
 }
 .cecelia-page-content {
@@ -143,6 +147,37 @@ body {
     background-position: -14.1% top, 114.4% top, left top, right top;
     background-repeat: repeat-y, repeat-y, no-repeat, no-repeat;
     background-size: 26.8% auto, 26.8% auto, 6% 100%, 6% 100%;
+}
+.side-border-page {
+    position: relative;
+    flex: 1;
+}
+.side-border-page::before,
+.side-border-page::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6%;
+    background-image: var(--side-border-image);
+    background-position: center top;
+    background-repeat: repeat-y;
+    background-size: 390% auto;
+}
+.mitchell-page-content {
+    --side-border-image: url("images/mountains.png");
+}
+.lance-page-content {
+    --side-border-image: url("images/forest.png");
+}
+.dad-page-content {
+    --side-border-image: url("images/winterTrees.png");
+}
+.side-border-page::before {
+    left: 0;
+}
+.side-border-page::after {
+    right: 0;
 }
 .book-library-title {
     margin: 0 0 1.5rem;
@@ -338,6 +373,10 @@ body {
     .cecelia-page-content {
         background-position: -25.9% top, 126.4% top, left top, right top;
         background-size: 40.2% auto, 40.2% auto, 9% 100%, 9% 100%;
+    }
+    .side-border-page::before,
+    .side-border-page::after {
+        width: 9%;
     }
     .book-grid {
         flex: 0 0 auto;
